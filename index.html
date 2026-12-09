@@ -1,0 +1,218 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planner Ronilson Rony</title>
+<style>
+* {box-sizing:border-box;}
+body {
+ background:#101010;
+ color:#ffffff;
+ font-family:Arial,sans-serif;
+ margin:0;
+ padding:18px;
+}
+main {
+ max-width:600px;
+ margin:auto;
+}
+h1 {
+ text-align:center;
+ font-size:26px;
+ margin-bottom:5px;
+}
+.subtitulo {
+ text-align:center;
+ color:#aaaaaa;
+ margin-bottom:25px;
+}
+section {
+ background:#202020;
+ border:1px solid #383838;
+ border-radius:14px;
+ padding:16px;
+ margin-bottom:15px;
+}
+h2 {
+ font-size:18px;
+ margin-top:0;
+}
+label {
+ display:block;
+ margin:10px 0;
+}
+input,textarea {
+ width:100%;
+ padding:12px;
+ background:#303030;
+ color:white;
+ border:1px solid #555;
+ border-radius:8px;
+ font-size:16px;
+}
+textarea {
+ min-height:110px;
+ resize:vertical;
+}
+button {
+ width:100%;
+ padding:15px;
+ border:0;
+ border-radius:10px;
+ background:#16864b;
+ color:white;
+ font-size:17px;
+ font-weight:bold;
+ margin-bottom:10px;
+}
+footer {
+ text-align:center;
+ color:#bbbbbb;
+ padding:20px 0;
+}
+#status {
+ text-align:center;
+ color:#75d69a;
+}
+</style>
+</head>
+<body>
+<main>
+
+<h1>PLANNER DIÁRIO</h1>
+<p class="subtitulo">Ronilson Rony</p>
+
+<section>
+<label>Data do planejamento</label>
+<input type="date" id="data">
+</section>
+
+<section>
+<h2>🎯 Prioridades do dia</h2>
+<textarea id="prioridades" placeholder="Minhas principais prioridades..."></textarea>
+</section>
+
+<section>
+<h2>🏠 Casa</h2>
+<textarea id="casa" placeholder="Tarefas e compromissos da casa..."></textarea>
+</section>
+
+<section>
+<h2>🐢 Ronilson Rony</h2>
+<textarea id="rony" placeholder="Compromissos pessoais, saúde e projetos..."></textarea>
+</section>
+
+<section>
+<h2>🎙️ Pode, Chefe? Podcast®</h2>
+<textarea id="podcast" placeholder="Convidados, gravações, publicações e apoiadores..."></textarea>
+</section>
+
+<section>
+<h2>🎨 Revista D-ARTE</h2>
+<textarea id="revista" placeholder="Marketing, divulgação e projetos..."></textarea>
+</section>
+
+<section>
+<h2>🏛️ ICAB</h2>
+<textarea id="icab" placeholder="Projetos, eventos e atividades culturais..."></textarea>
+</section>
+
+<section>
+<h2>📅 Compromissos e horários</h2>
+<textarea id="agenda" placeholder="08:00 - Compromisso..."></textarea>
+</section>
+
+<section>
+<h2>📝 Anotações</h2>
+<textarea id="notas" placeholder="Ideias, lembretes e pendências..."></textarea>
+</section>
+
+<section>
+<h2>🙏 Gratidão do dia</h2>
+<textarea id="gratidao" placeholder="Hoje sou grato por..."></textarea>
+</section>
+
+<button onclick="salvar()">Salvar planejamento</button>
+<button onclick="compartilhar()">Compartilhar planejamento</button>
+
+<p id="status"></p>
+
+<footer>
+Muita Paz e Gratidão!<br>
+Ronilson Rony
+</footer>
+
+</main>
+
+<script>
+const campos = [
+ "prioridades","casa","rony","podcast",
+ "revista","icab","agenda","notas","gratidao"
+];
+
+const data = document.getElementById("data");
+const hoje = new Date();
+data.value = new Date(
+ hoje.getTime()-hoje.getTimezoneOffset()*60000
+).toISOString().slice(0,10);
+
+function salvar(){
+ const registro = {};
+ campos.forEach(id=>{
+  registro[id]=document.getElementById(id).value;
+ });
+ try{
+  localStorage.setItem(
+   "planner-"+data.value,
+   JSON.stringify(registro)
+  );
+  document.getElementById("status").textContent =
+   "Planejamento salvo com sucesso!";
+ }catch(e){
+  document.getElementById("status").textContent =
+   "Não foi possível salvar neste navegador.";
+ }
+}
+
+function carregar(){
+ const registro = JSON.parse(
+  localStorage.getItem("planner-"+data.value)||"{}"
+ );
+ campos.forEach(id=>{
+  document.getElementById(id).value=registro[id]||"";
+ });
+ document.getElementById("status").textContent="";
+}
+
+async function compartilhar(){
+ salvar();
+ let texto="PLANNER DIÁRIO - RONILSON RONY\n";
+ texto+="Data: "+data.value+"\n\n";
+ campos.forEach(id=>{
+  const campo=document.getElementById(id);
+  texto+=campo.previousElementSibling.textContent+
+   "\n"+campo.value+"\n\n";
+ });
+ texto+="Muita Paz e Gratidão!";
+ try{
+  if(navigator.share){
+   await navigator.share({text:texto});
+  }else{
+   await navigator.clipboard.writeText(texto);
+   alert("Planejamento copiado!");
+  }
+ }catch(e){}
+}
+
+campos.forEach(id=>{
+ document.getElementById(id)
+ .addEventListener("input",salvar);
+});
+
+data.addEventListener("change",carregar);
+carregar();
+</script>
+</body>
+</html>
